@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrar mi cuenta de RUNZUKA</title><link rel="stylesheet" href="estilo.css"></head>
+<body><main>
+<nav><a href="privacidad.html">Privacidad</a><a href="#en">English</a></nav>
+<h1>Borrar mi cuenta de RUNZUKA</h1>
+<p>Puedes borrarla aquí sin tener el juego instalado. Necesitas tu código de recuperación, el de 16 letras que aparece en el juego, en <b>Ranking &gt; Cuenta</b>.</p>
+<form class="box" data-lang="es"><label>Código de recuperación / Recovery code
+<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></label>
+<button>Borrar mi cuenta / Delete my account</button><p role="status" aria-live="polite"></p></form>
+<h2>Qué se borra</h2>
+<p>Al momento y para siempre: tu apodo, país, kilómetros, puntos, lista de amigos, reportes y partida en la nube. La partida guardada en tu teléfono se queda ahí hasta que borres el juego.</p>
+<p>Borrar la cuenta no devuelve las compras. Los recibos los guardan Apple o Google.</p>
+<h2>¿No tienes tu código?</h2>
+<p>Si todavía tienes el juego, entra a <b>Ranking &gt; Cuenta &gt; Borrar mi cuenta</b>. Si no, escribe a <a href="mailto:runzukaa@gmail.com">runzukaa@gmail.com</a> con tu apodo, tu país y tu nivel aproximado. Los usamos para comprobar que la cuenta es tuya.</p>
+<h2 id="en" lang="en">Delete my RUNZUKA account</h2>
+<div lang="en"><p>You can delete it here without having the game installed. Type your 16-letter recovery code, shown in the game under <b>Ranking &gt; Account</b>, in the form above.</p>
+<p>We erase immediately and permanently: your nickname, country, kilometers, points, friends list, reports and cloud save. The save on your phone stays until you remove the game. Deleting the account does not refund purchases; Apple or Google keep the receipts.</p>
+<p>No code? If you still have the game, open <b>Ranking &gt; Account &gt; Delete my account</b>. Otherwise write to <a href="mailto:runzukaa@gmail.com">runzukaa@gmail.com</a> with your nickname, country and approximate level, so we can check the account is yours.</p></div>
+</main>
+<script>
+const SERVER = "https://quouagohospnlkhhcvwq.supabase.co";
+// Clave pública: solo permite llamar a las funciones del servidor.
+const KEY = "sb_publishable__lOsgy-SsI6xrzL7W1YO5A_uJeFb633";
+const TEXTS = {
+	sure: "¿Seguro? No se puede deshacer. Toca otra vez. / Are you sure? This can't be undone. Tap again.",
+	deleted: "Listo. Tu cuenta se borró. / Done. Your account was deleted.",
+	BAD_CODE: "Ese código no existe. Revisa que esté completo. / That code doesn't exist. Check it is complete.",
+	TOO_MANY: "Demasiados intentos. Prueba en una hora. / Too many attempts. Try again in an hour.",
+	failed: "No se pudo borrar. Prueba en un rato. / It could not be deleted. Try again later.",
+};
+const form = document.querySelector("form");
+const button = form.querySelector("button");
+const say = (text) => { form.querySelector("[role=status]").textContent = text; };
+let asked = "";
+form.code.addEventListener("input", () => { asked = ""; say(""); });
+form.addEventListener("submit", async (event) => {
+	event.preventDefault();
+	const code = form.code.value;
+	if (asked !== code) {
+		asked = code;
+		return say(TEXTS.sure);
+	}
+	asked = "";
+	button.disabled = true;
+	try {
+		const response = await fetch(SERVER + "/rest/v1/rpc/rz_delete_with_code", {
+			method: "POST",
+			headers: { "Content-Type": "application/json", apikey: KEY },
+			body: JSON.stringify({ p_code: code }),
+		});
+		const answer = await response.json();
+		say(answer.deleted ? TEXTS.deleted : TEXTS[answer.error] || TEXTS.failed);
+		if (answer.deleted) form.code.value = "";
+	} catch {
+		say(TEXTS.failed);
+	}
+	button.disabled = false;
+});
+</script></body></html>
